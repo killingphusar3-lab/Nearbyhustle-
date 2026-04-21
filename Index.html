@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Nearby Hustle</title>
+    <script src="https://cdn.jsdelivr.net/npm/eruda"></script>
+    <script>eruda.init();</script>
+    
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    
+    <style>
+        :root {
+            --bg: var(--tg-theme-bg-color, #ffffff);
+            --text: var(--tg-theme-text-color, #222222);
+            --hint: var(--tg-theme-hint-color, #999999);
+            --btn: var(--tg-theme-button-color, #3390ec);
+            --btn-text: var(--tg-theme-button-text-color, #ffffff);
+            --sec-bg: var(--tg-theme-secondary-bg-color, #f4f4f4);
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .card {
+            background-color: var(--sec-bg);
+            border-radius: 15px;
+            padding: 20px;
+            width: 100%;
+            max-width: 400px;
+            text-align: center;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+
+        h1 { margin: 10px 0; font-size: 24px; }
+        .balance-text { font-size: 14px; color: var(--hint); }
+        .balance-amount { font-size: 32px; font-weight: bold; color: var(--btn); }
+
+        .hustle-list { width: 100%; max-width: 400px; }
+        .hustle-item {
+            background: var(--bg);
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border: 1px solid var(--sec-bg);
+        }
+
+        button {
+            background-color: var(--btn);
+            color: var(--btn-text);
+            border: none;
+            padding: 12px 20px;
+            border-radius: 10px;
+            font-weight: bold;
+            width: 100%;
+            cursor: pointer;
+            transition: opacity 0.2s;
+        }
+
+        button:active { opacity: 0.8; }
+
+        .admin-panel {
+            margin-top: 30px;
+            border: 2px dashed #e74c3c;
+            padding: 15px;
+            border-radius: 10px;
+            display: none; /* Hidden by default */
+        }
+
+        input {
+            width: calc(100% - 20px);
+            padding: 10px;
+            margin-bottom: 10px;
+            border-radius: 5px;
+            border: 1px solid var(--hint);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="card">
+        <h1>Nearby Hustle</h1>
+        <p class="balance-text">Your Current Balance</p>
+        <div class="balance-amount">★ <span id="user-balance">0</span></div>
+    </div>
+
+    <div class="hustle-list">
+        <h3>Available Hustles</h3>
+        <div class="hustle-item">
+            <div>
+                <strong>Local Delivery</strong><br>
+                <small style="color:var(--hint)">0.5 miles away</small>
+            </div>
+            <button style="width:auto" onclick="claimHustle(50)">+50</button>
+        </div>
+    </div>
+
+    <div style="margin-top: 20px; width: 100%; max-width: 400px;">
+        <button onclick="buyStars()">Buy 100 Coins (Payments)</button>
+    </div>
+
+    <div id="admin-panel" class="admin-panel">
+        <h3>Admin Controls</h3>
+        <input type="number" id="manual-coins" placeholder="Amount to Add">
+        <button onclick="addCoinsAdmin()" style="background:#e74c3c">Add Coins Manually</button>
+    </div>
+
+    <script>
+        const tg = window.Telegram.WebApp;
+        
+        // 1. INITIALIZE APP
+        tg.ready();
+        tg.expand();
+
+        let currentBalance = 0;
+
+        // 2. SHOW ADMIN PANEL (Only for you)
+        // Note: You can find your ID by messaging @userinfobot on Telegram
+        const MY_ID = 123456789; // REPLACE THIS WITH YOUR ACTUAL TELEGRAM ID
+        if (tg.initDataUnsafe.user && tg.initDataUnsafe.user.id === MY_ID) {
+            document.getElementById('admin-panel').style.display = 'block';
+        }
+
+        // 3. FUNCTIONS
+        function claimHustle(amount) {
+            currentBalance += amount;
+            document.getElementById('user-balance').innerText = currentBalance;
+            tg.HapticFeedback.notificationOccurred('success');
+            tg.showAlert(`You earned ${amount} coins!`);
+        }
+
+        function buyStars() {
+            tg.showConfirm("Proceed to payment simulation?", (confirmed) => {
+                if (confirmed) {
+                    tg.showAlert("This would open the Telegram Stars Payment window.");
+                }
+            });
+        }
+
+        function addCoinsAdmin() {
+            const val = document.getElementById('manual-coins').value;
+            if(val) {
+                currentBalance += parseInt(val);
+                document.getElementById('user-balance').innerText = currentBalance;
+                tg.showAlert("Admin: Coins Added!");
+            }
+        }
+    </script>
+</body>
+</html>
